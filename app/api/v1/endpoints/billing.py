@@ -202,14 +202,21 @@ async def charge_plan(
     start_time = time.time()
     user_id = int(payload.userId) if payload.userId else (current_user.id if current_user else 1)
     
+    plan_names = {
+        1: "Starter Dojo Pass ($49/mo)",
+        2: "Unlimited Warrior Monthly Pass ($89/mo)",
+        3: "Black Belt VIP Elite ($149/mo)"
+    }
+    resolved_plan_name = plan_names.get(int(payload.planId), f"Plan #{payload.planId}")
+    
     txn = Transaction(
         userId=user_id,
         amount=payload.amount,
         currency=payload.currency or "USD",
-        planName=f"Plan #{payload.planId}",
+        planName=resolved_plan_name,
         status="Completed",
-        paymentMethod="Credit Card",
-        transactionReference=f"txn_{uuid.uuid4().hex[:12]}"
+        paymentMethod="Credit Card (Stripe)",
+        transactionReference=f"txn_{uuid.uuid4().hex[:10]}"
     )
     db.add(txn)
     await db.commit()

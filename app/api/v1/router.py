@@ -16,7 +16,9 @@ from app.api.v1.endpoints import (
     media,
     classes,
     attendance,
-    belts
+    belts,
+    super_admin,
+    conferencing
 )
 
 api_router = APIRouter()
@@ -39,4 +41,7 @@ api_router.include_router(media.router, tags=["Media & File Uploads"])
 api_router.include_router(classes.router, tags=["Martial Arts Classes & Timetable"])
 api_router.include_router(attendance.router, tags=["Attendance & QR Kiosk"])
 api_router.include_router(belts.router, tags=["Belt Progression & Grading"])
+api_router.include_router(super_admin.router, tags=["Super Admin Platform Console"])
+api_router.include_router(conferencing.router, tags=["Live Video Conferencing (Zoom/Meet/WebRTC)"])
+
 

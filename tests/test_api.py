@@ -297,3 +297,51 @@ async def test_universal_search_and_password_change():
         })
         assert cp_res.status_code == 200
 
+@pytest.mark.asyncio
+async def test_super_admin_and_conferencing():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        # 1. Super Admin Metrics
+        sa_res = await ac.get("/super-admin/metrics")
+        assert sa_res.status_code == 200
+        assert "totalSchools" in sa_res.json()["data"]
+        assert "grossMerchandiseValue" in sa_res.json()["data"]
+
+        # 2. Super Admin Schools
+        schools_res = await ac.get("/super-admin/schools/all")
+        assert schools_res.status_code == 200
+        assert len(schools_res.json()["data"]) >= 1
+
+        # 3. Super Admin Verify School
+        v_res = await ac.post("/super-admin/schools/verify", json={"school_id": 1, "status": "Verified Active"})
+        assert v_res.status_code == 200
+
+        # 4. Super Admin Global Transactions
+        gt_res = await ac.get("/super-admin/transactions/global")
+        assert gt_res.status_code == 200
+        assert len(gt_res.json()["data"]) >= 1
+
+        # 5. Create Live Meeting Room
+        conf_create = await ac.post("/conferencing/rooms/create", json={
+            "title": "BJJ Guard Retention Masterclass",
+            "provider": "Zoom & WebRTC Hybrid",
+            "host_name": "Master Rodrigo Silva"
+        })
+        assert conf_create.status_code == 200
+        room_data = conf_create.json()["data"]
+        room_id = room_data["roomId"]
+        assert "liveStreamUrl" in room_data
+
+        # 6. Get Room Details
+        room_res = await ac.get(f"/conferencing/rooms/{room_id}")
+        assert room_res.status_code == 200
+
+        # 7. Post Chat Message
+        chat_res = await ac.post("/conferencing/rooms/chat", json={
+            "room_id": room_id,
+            "sender_name": "Alex Fighter",
+            "message": "Oss Sensei! Ready on Mat A.",
+            "sender_role": "Student"
+        })
+        assert chat_res.status_code == 200
+
+

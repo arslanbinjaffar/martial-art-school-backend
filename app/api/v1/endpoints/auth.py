@@ -18,6 +18,14 @@ def format_user_login_payload(user: User, school_id: int = 0) -> dict:
     access_token = create_access_token(user.id)
     refresh_token = create_refresh_token(user.id)
     
+    role_map = {
+        9: "Super Admin",
+        2: "School Owner",
+        3: "Parent / Guardian",
+        1: "Student / Fighter"
+    }
+    role_name = role_map.get(user.roleId, "Student / Fighter")
+    
     return {
         "jwtDetails": {
             "token": access_token,
@@ -33,7 +41,9 @@ def format_user_login_payload(user: User, school_id: int = 0) -> dict:
             "profileImageURL": user.profilePictureURL or "",
             "userFirstName": user.firstName,
             "userLastName": user.lastName,
-            "countryCode": user.countryCode or "+1"
+            "countryCode": user.countryCode or "+1",
+            "roleId": user.roleId or 1,
+            "roleName": role_name
         },
         "schoolId": school_id,
         "ProfessionalDetails": None,
