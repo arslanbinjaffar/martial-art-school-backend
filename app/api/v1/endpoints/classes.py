@@ -120,8 +120,14 @@ async def book_class(
             ClassBooking.status == "CONFIRMED"
         )
     )
-    if existing.scalar_one_or_none():
-        return error_response(message="You have already booked this class session", code=status.HTTP_400_BAD_REQUEST)
+    existing_booking = existing.scalar_one_or_none()
+    if existing_booking:
+        existing_booking.booking_date = payload.booking_date or "Upcoming"
+        await db.commit()
+        return success_response(
+            data={"bookingId": existing_booking.id, "classTitle": session.title, "status": "CONFIRMED"},
+            message=f"Spot in {session.title} confirmed!"
+        )
 
     booking_id = f"BK-{random.randint(1000, 9999)}"
     new_booking = ClassBooking(
