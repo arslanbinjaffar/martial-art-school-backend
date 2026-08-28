@@ -297,3 +297,82 @@ async def admin_search_users(query: Optional[str] = Query(None), db: AsyncSessio
     results = [format_user_summary(u) for u in users]
     exec_time = int((time.time() - start_time) * 1000)
     return success_response(results=results, message="Search results", exec_time=exec_time)
+
+# Sub-accounts CRUD
+@router.get("/user/sub-accounts")
+async def get_sub_accounts(
+    current_user: Optional[User] = Depends(get_current_user_optional),
+    db: AsyncSession = Depends(get_db)
+):
+    user_id = current_user.id if current_user else 1
+    from app.models.belts import SubAccount
+    res = await db.execute(select(SubAccount).where(SubAccount.parent_user_id == user_id))
+    subs = res.scalars().all()
+    
+    data = [
+        {
+            "id": s.id,
+            "firstName": s.first_name,
+            "lastName": s.last_name,
+            "relationship": s.relationship_type,
+            "discipline": s.discipline,
+            "beltRank": s.belt_rank,
+            "dateOfBirth": s.date_of_birth,
+            "emergencyPhone": s.emergency_phone
+        }
+        for s in subs
+    ]
+    return success_response(data=data, message="Sub accounts retrieved")
+
+@router.post("/user/sub-accounts/create")
+async def create_sub_account(
+    payload: dict,
+    current_user: Optional[User] = Depends(get_current_user_optional),
+    db: AsyncSession = Depends(get_db)
+):
+    user_id = current_user.id if current_user else 1
+    from app.models.belts import SubAccount
+    sub = SubAccount(
+        parent_user_id=user_id,
+        first_name=payload.get("firstName") or payload.get("first_name") or "Young",
+        last_name=payload.get("lastName") or payload.get("last_name") or "Warrior",
+        relationship_type=payload.get("relationship") or "Child",
+        discipline=payload.get("discipline") or "Karate",
+        belt_rank=payload.get("beltRank") or "White Belt",
+        date_of_birth=payload.get("dateOfBirth"),
+        emergency_phone=payload.get("emergencyPhone")
+    )
+    db.add(sub)
+    await db.commit()
+    await db.refresh(sub)
+    return success_response(data={"id": sub.id, "firstName": sub.first_name}, message="Sub-account added successfully!")
+
+# Global Universal Search for Navbar
+@router.get("/search")
+async def universal_search(
+    q: Optional[str] = Query(""),
+    db: AsyncSession = Depends(get_db)
+):
+    from app.models.classes import ClassSession
+    search_term = f"%{q}%" if q else "%"
+    
+    # Search classes
+    classes_q = await db.execute(select(ClassSession).where(
+        (ClassSession.title.ilike(search_term)) | (ClassSession.discipline.ilike(search_term)) | (ClassSession.instructor_name.ilike(search_term))
+    ).limit(5))
+    classes = [{"type": "Class", "title": c.title, "subtitle": f"{c.discipline} • {c.instructor_name}", "route": "/classes"} for c in classes_q.scalars().all()]
+    
+    # Search schools
+    schools_q = await db.execute(select(School).where(School.businessName.ilike(search_term)).limit(5))
+    schools = [{"type": "Dojo / School", "title": s.businessName, "subtitle": s.address or "Main Dojo", "route": "/school/create"} for s in schools_q.scalars().all()]
+    
+    # Search fighters / users
+    users_q = await db.execute(select(User).where(
+        (User.firstName.ilike(search_term)) | (User.lastName.ilike(search_term))
+    ).limit(5))
+    users = [{"type": "Fighter", "title": f"{u.firstName} {u.lastName}", "subtitle": u.emailAddress, "route": "/"} for u in users_q.scalars().all()]
+    
+    return success_response(
+        data={"classes": classes, "schools": schools, "users": users},
+        message="Search results loaded"
+    )

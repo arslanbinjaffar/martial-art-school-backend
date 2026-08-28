@@ -11,16 +11,19 @@ class ApiResponse(BaseModel):
 
 def success_response(
     results: Any = None,
+    data: Any = None,
     message: str = "Success",
     code: int = 200,
     exec_time: int = 0
 ) -> dict:
+    payload = results if results is not None else data
     return {
         "responseCode": code,
         "responseMessage": message,
         "execTime": exec_time,
         "errors": None,
-        "results": results
+        "results": payload,
+        "data": payload
     }
 
 def error_response(

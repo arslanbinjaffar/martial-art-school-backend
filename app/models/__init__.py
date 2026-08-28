@@ -8,6 +8,9 @@ from app.models.professional import Professional
 from app.models.billing import CreditCard, Transaction
 from app.models.app_data import Activity, Facility, ScreenTranslationModel
 
+from app.models.classes import ClassSession, ClassBooking, AttendanceRecord
+from app.models.belts import StudentBeltHistory, SubAccount
+
 __all__ = [
     "User",
     "OTP",
@@ -24,5 +27,10 @@ __all__ = [
     "Transaction",
     "Activity",
     "Facility",
-    "ScreenTranslationModel"
+    "ScreenTranslationModel",
+    "ClassSession",
+    "ClassBooking",
+    "AttendanceRecord",
+    "StudentBeltHistory",
+    "SubAccount",
 ]

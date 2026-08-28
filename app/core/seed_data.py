@@ -149,3 +149,94 @@ async def seed_initial_data(db: AsyncSession):
         )
         db.add(demo_user)
         await db.commit()
+
+    # Seed Default Martial Arts Classes
+    from app.models.classes import ClassSession
+    class_check = await db.execute(select(ClassSession))
+    if not class_check.scalars().first():
+        classes_data = [
+            {
+                "id": 101,
+                "title": "Brazilian Jiu-Jitsu (BJJ) - Fundamentals",
+                "discipline": "BJJ",
+                "level": "All Levels",
+                "instructor_name": "Master Rodrigo Silva (3rd Dan Black Belt)",
+                "days_of_week": "Mon, Wed, Fri",
+                "start_time": "07:00 AM",
+                "end_time": "08:30 AM",
+                "room_location": "Main Dojo - Mat A",
+                "max_capacity": 20,
+                "tag_color": "#3b82f6"
+            },
+            {
+                "id": 102,
+                "title": "Muay Thai & Striking Conditioning",
+                "discipline": "MUAY_THAI",
+                "level": "Intermediate / Advanced",
+                "instructor_name": "Kru Somchai Thong",
+                "days_of_week": "Tue, Thu, Sat",
+                "start_time": "09:00 AM",
+                "end_time": "10:30 AM",
+                "room_location": "Heavy Bag Arena - Cage 1",
+                "max_capacity": 15,
+                "tag_color": "#ef4444"
+            },
+            {
+                "id": 103,
+                "title": "Shotokan Karate - Kata & Kumite",
+                "discipline": "KARATE",
+                "level": "White to Brown Belt",
+                "instructor_name": "Sensei Takeshi Yamamoto",
+                "days_of_week": "Mon, Wed, Fri",
+                "start_time": "04:30 PM",
+                "end_time": "06:00 PM",
+                "room_location": "Traditional Tatami Hall",
+                "max_capacity": 25,
+                "tag_color": "#f59e0b"
+            },
+            {
+                "id": 104,
+                "title": "Olympic Taekwondo - High Kicks & Sparring",
+                "discipline": "TAEKWONDO",
+                "level": "All Belts",
+                "instructor_name": "Master Jin-Woo Park",
+                "days_of_week": "Tue, Thu",
+                "start_time": "06:15 PM",
+                "end_time": "07:45 PM",
+                "room_location": "Agility Dojo - Mat B",
+                "max_capacity": 20,
+                "tag_color": "#10b981"
+            },
+            {
+                "id": 105,
+                "title": "Pro Boxing & Footwork Clinic",
+                "discipline": "BOXING",
+                "level": "All Levels",
+                "instructor_name": "Coach Marcus Evans",
+                "days_of_week": "Mon, Wed, Thu",
+                "start_time": "08:00 PM",
+                "end_time": "09:30 PM",
+                "room_location": "Boxing Ring Zone",
+                "max_capacity": 12,
+                "tag_color": "#8b5cf6"
+            }
+        ]
+        for c in classes_data:
+            db.add(ClassSession(**c, is_active=True))
+        await db.commit()
+
+    # Seed Default Belt Progression
+    from app.models.belts import StudentBeltHistory
+    belt_check = await db.execute(select(StudentBeltHistory))
+    if not belt_check.scalars().first():
+        db.add(StudentBeltHistory(
+            user_id=1,
+            discipline="Brazilian Jiu-Jitsu",
+            belt_rank="Blue Belt",
+            stripes=2,
+            awarded_by="Grandmaster Rodrigo Silva",
+            certificate_no="CERT-BJJ-2026-904",
+            notes="Excellent guard retention and technical sweeps."
+        ))
+        await db.commit()
+

@@ -194,3 +194,32 @@ async def oauth_auth(payload: OAuthSignIn, db: AsyncSession = Depends(get_db)):
     login_data = format_user_login_payload(user, school_id=school_id)
     exec_time = int((time.time() - start_time) * 1000)
     return success_response(results=login_data, message="OAuth Successful", exec_time=exec_time)
+
+@router.post("/auth/change-password")
+@router.post("/user/change-password")
+async def change_password_endpoint(
+    payload: dict,
+    db: AsyncSession = Depends(get_db)
+):
+    current_password = payload.get("current_password") or payload.get("currentPassword") or ""
+    new_password = payload.get("new_password") or payload.get("newPassword") or ""
+    user_id = payload.get("user_id") or payload.get("userId") or 1
+
+    if not current_password or not new_password:
+        return error_response(message="Current and new password are required", code=400)
+
+    stmt = select(User).where(User.id == user_id)
+    res = await db.execute(stmt)
+    user = res.scalar_one_or_none()
+    if not user:
+        return error_response(message="User not found", code=404)
+
+    # Verify if user has existing password
+    if user.passwordHash and not verify_password(current_password, user.passwordHash):
+        return error_response(message="Incorrect current password", code=400)
+
+    user.passwordHash = get_password_hash(new_password)
+    user.updatedDateTime = datetime.now(timezone.utc)
+    await db.commit()
+
+    return success_response(message="Password updated successfully!")

@@ -13,7 +13,10 @@ from app.api.v1.endpoints import (
     user,
     professional,
     billing,
-    media
+    media,
+    classes,
+    attendance,
+    belts
 )
 
 api_router = APIRouter()
@@ -33,3 +36,7 @@ api_router.include_router(user.router, tags=["User Profiles & Admin"])
 api_router.include_router(professional.router, tags=["Professionals"])
 api_router.include_router(billing.router, tags=["Billing & Credit Cards"])
 api_router.include_router(media.router, tags=["Media & File Uploads"])
+api_router.include_router(classes.router, tags=["Martial Arts Classes & Timetable"])
+api_router.include_router(attendance.router, tags=["Attendance & QR Kiosk"])
+api_router.include_router(belts.router, tags=["Belt Progression & Grading"])
+

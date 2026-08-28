@@ -193,3 +193,107 @@ async def test_billing_and_credit_cards():
         })
         assert charge_res.status_code == 200
         assert charge_res.json()["results"]["status"] == "Success"
+
+@pytest.mark.asyncio
+async def test_classes_and_bookings_flow():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        # 1. List classes
+        res = await ac.get("/classes/list")
+        assert res.status_code == 200
+        data = res.json()["data"]
+        assert len(data) >= 1
+        class_id = data[0]["id"]
+
+        # 2. Book a class
+        book_res = await ac.post("/classes/book", json={"class_id": class_id, "booking_date": "Tomorrow"})
+        assert book_res.status_code == 200
+        booking_data = book_res.json()["data"]
+        booking_id = booking_data["bookingId"]
+        assert booking_id.startswith("BK-")
+
+        # 3. Get my bookings
+        my_bk_res = await ac.get("/classes/my-bookings")
+        assert my_bk_res.status_code == 200
+        bookings = my_bk_res.json()["data"]
+        assert len(bookings["upcoming"]) >= 1
+
+        # 4. Cancel booking
+        cancel_res = await ac.post("/classes/cancel-booking", json={"booking_id": booking_id})
+        assert cancel_res.status_code == 200
+
+@pytest.mark.asyncio
+async def test_attendance_and_qr_checkin_flow():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        # 1. Get dynamic QR token
+        token_res = await ac.get("/attendance/qr-token")
+        assert token_res.status_code == 200
+        token_data = token_res.json()["data"]
+        qr_token = token_data["token"]
+        assert "MARTIAL_APP_USER" in qr_token
+
+        # 2. Scan QR code (Kiosk mode)
+        scan_res = await ac.post("/attendance/scan-qr", json={"qr_token": qr_token, "branch_id": 1})
+        assert scan_res.status_code == 200
+        scan_data = scan_res.json()["data"]
+        assert scan_data["totalAttendance"] >= 1
+
+        # 3. Get attendance history
+        hist_res = await ac.get("/attendance/history")
+        assert hist_res.status_code == 200
+        assert len(hist_res.json()["data"]["history"]) >= 1
+
+@pytest.mark.asyncio
+async def test_belt_progression_and_sub_accounts_flow():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        # 1. Get Belt Progress
+        progress_res = await ac.get("/belts/my-progress")
+        assert progress_res.status_code == 200
+        progress_data = progress_res.json()["data"]
+        assert "currentBelt" in progress_data
+
+        # 2. Promote Student
+        promote_res = await ac.post("/belts/promote-student", json={
+            "user_id": 1,
+            "discipline": "Brazilian Jiu-Jitsu",
+            "new_belt": "Purple Belt",
+            "stripes": 0,
+            "certificate_no": "CERT-BJJ-2026-PURPLE",
+            "notes": "Promoted after winning Gold at National Open"
+        })
+        assert promote_res.status_code == 200
+        assert promote_res.json()["data"]["newBelt"] == "Purple Belt"
+
+        # 3. Create Sub-Account
+        sub_create_res = await ac.post("/user/sub-accounts/create", json={
+            "firstName": "Junior",
+            "lastName": "Sensei",
+            "relationship": "Child",
+            "discipline": "Karate",
+            "beltRank": "Yellow Belt"
+        })
+        assert sub_create_res.status_code == 200
+
+        # 4. List Sub-Accounts
+        subs_res = await ac.get("/user/sub-accounts")
+        assert subs_res.status_code == 200
+        assert len(subs_res.json()["data"]) >= 1
+
+@pytest.mark.asyncio
+async def test_universal_search_and_password_change():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        # 1. Global Search
+        search_res = await ac.get("/search?q=Jiu-Jitsu")
+        assert search_res.status_code == 200
+        search_data = search_res.json()["data"]
+        assert "classes" in search_data
+        assert "schools" in search_data
+        assert "users" in search_data
+
+        # 2. Change Password
+        cp_res = await ac.post("/auth/change-password", json={
+            "userId": 1,
+            "currentPassword": "Password123!",
+            "newPassword": "NewPassword123!"
+        })
+        assert cp_res.status_code == 200
+
