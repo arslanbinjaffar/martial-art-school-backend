@@ -77,6 +77,20 @@ async def http_exception_handler(request: Request, exc: HTTPException):
         }
     )
 
+# Generic fallback 500 exception handler
+@app.exception_handler(Exception)
+async def generic_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={
+            "responseCode": 500,
+            "responseMessage": f"Server Error: {str(exc)}",
+            "execTime": 0,
+            "errors": str(exc),
+            "results": None
+        }
+    )
+
 # Register API Router
 app.include_router(api_router, prefix="")
 app.include_router(api_router, prefix="/api")

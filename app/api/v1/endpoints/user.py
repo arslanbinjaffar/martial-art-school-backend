@@ -300,6 +300,7 @@ async def admin_search_users(query: Optional[str] = Query(None), db: AsyncSessio
 
 # Sub-accounts CRUD
 @router.get("/user/sub-accounts")
+@router.get("/sub-accounts")
 async def get_sub_accounts(
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db)
@@ -325,6 +326,7 @@ async def get_sub_accounts(
     return success_response(data=data, message="Sub accounts retrieved")
 
 @router.post("/user/sub-accounts/create")
+@router.post("/sub-accounts/create")
 async def create_sub_account(
     payload: dict,
     current_user: Optional[User] = Depends(get_current_user_optional),
