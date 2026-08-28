@@ -189,3 +189,97 @@ async def my_bookings(
             previous.append(item)
 
     return success_response(data={"upcoming": upcoming, "previous": previous}, message="My bookings fetched successfully")
+
+
+SAMPLE_WEBINARS = [
+    {
+        "id": 101,
+        "title": "🥋 BJJ Guard Retention & Inversions Masterclass",
+        "instructor": "Master Rodrigo Silva (4th Degree Black Belt)",
+        "discipline": "Brazilian Jiu-Jitsu",
+        "date": "Tomorrow, 07:00 PM EST",
+        "duration": "90 Minutes",
+        "price": 25.0,
+        "platform": "Dojo Live HD WebRTC",
+        "joinUrl": "https://meet.dojo-os.com/live-bjj-masterclass-904",
+        "spotsLeft": 14,
+        "description": "Comprehensive tactical breakdown of modern guard retention, bolo defenses, and live Q&A with Master Rodrigo.",
+        "tagColor": "#3b82f6",
+        "isRecorded": True
+    },
+    {
+        "id": 102,
+        "title": "🥊 Muay Thai Power Kicks & Clinch Warfare",
+        "instructor": "Kru Somchai & Coach Liam",
+        "discipline": "Muay Thai",
+        "date": "Saturday, 02:00 PM EST",
+        "duration": "75 Minutes",
+        "price": 30.0,
+        "platform": "Dojo Live HD WebRTC",
+        "joinUrl": "https://meet.dojo-os.com/live-muaythai-clinch-801",
+        "spotsLeft": 8,
+        "description": "Generating knockout kicking power from the hip, off-balancing sweeps from inside the collar-and-elbow tie.",
+        "tagColor": "#ef4444",
+        "isRecorded": True
+    },
+    {
+        "id": 103,
+        "title": "🧠 Fighter Mindset & Belt Grading Assessment",
+        "instructor": "Grandmaster Jin-Woo Park",
+        "discipline": "Taekwondo & Karate",
+        "date": "Sunday, 11:00 AM EST",
+        "duration": "60 Minutes",
+        "price": 15.0,
+        "platform": "Dojo Live HD WebRTC",
+        "joinUrl": "https://meet.dojo-os.com/live-mindset-webinar-502",
+        "spotsLeft": 22,
+        "description": "Mental preparation, kata mastery, and scoring criteria for national tournaments and black belt promotion panels.",
+        "tagColor": "#f59e0b",
+        "isRecorded": True
+    }
+]
+
+@router.get("/webinars")
+async def list_webinars():
+    return success_response(data=SAMPLE_WEBINARS, message="Live webinars fetched successfully")
+
+
+@router.post("/webinars/register")
+async def register_webinar(
+    payload: dict,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional)
+):
+    user_id = current_user.id if current_user else 1
+    webinar_id = payload.get("webinar_id", 101)
+    webinar = next((w for w in SAMPLE_WEBINARS if w["id"] == webinar_id), SAMPLE_WEBINARS[0])
+    
+    # Log Transaction
+    from app.models.billing import Transaction
+    import uuid
+    txn = Transaction(
+        userId=user_id,
+        amount=webinar["price"],
+        currency="USD",
+        planName=f"Webinar: {webinar['title']}",
+        status="Completed",
+        paymentMethod="Card / Wallet",
+        transactionReference=f"wbn_{uuid.uuid4().hex[:10]}"
+    )
+    db.add(txn)
+    await db.commit()
+    await db.refresh(txn)
+
+    return success_response(
+        data={
+            "webinarId": webinar["id"],
+            "title": webinar["title"],
+            "instructor": webinar["instructor"],
+            "joinUrl": webinar["joinUrl"],
+            "transactionId": txn.id,
+            "reference": txn.transactionReference,
+            "status": "Registered & Confirmed"
+        },
+        message=f"Successfully registered for {webinar['title']}!"
+    )
+

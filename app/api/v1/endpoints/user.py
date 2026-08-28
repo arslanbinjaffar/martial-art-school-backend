@@ -248,9 +248,6 @@ async def admin_update_user_status(payload: UpdateUserStatusRequest, db: AsyncSe
 
 @router.post("/admin/user/updateUser")
 @router.put("/admin/user/updateUser")
-@router.post("/user/updateUser")
-@router.put("/user/updateUser")
-@router.post("/user/update")
 async def admin_update_user(payload: UpdateUserRequest, db: AsyncSession = Depends(get_db)):
     start_time = time.time()
     u_id = payload.userId or payload.id
