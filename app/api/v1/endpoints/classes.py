@@ -200,6 +200,7 @@ async def my_bookings(
 SAMPLE_WEBINARS = [
     {
         "id": 101,
+        "roomId": "live-bjj-masterclass-904",
         "title": "🥋 BJJ Guard Retention & Inversions Masterclass",
         "instructor": "Master Rodrigo Silva (4th Degree Black Belt)",
         "discipline": "Brazilian Jiu-Jitsu",
@@ -207,7 +208,7 @@ SAMPLE_WEBINARS = [
         "duration": "90 Minutes",
         "price": 25.0,
         "platform": "Dojo Live HD WebRTC",
-        "joinUrl": "https://meet.dojo-os.com/live-bjj-masterclass-904",
+        "joinUrl": "/webinar/live/live-bjj-masterclass-904",
         "spotsLeft": 14,
         "description": "Comprehensive tactical breakdown of modern guard retention, bolo defenses, and live Q&A with Master Rodrigo.",
         "tagColor": "#3b82f6",
@@ -215,6 +216,7 @@ SAMPLE_WEBINARS = [
     },
     {
         "id": 102,
+        "roomId": "live-muaythai-clinch-801",
         "title": "🥊 Muay Thai Power Kicks & Clinch Warfare",
         "instructor": "Kru Somchai & Coach Liam",
         "discipline": "Muay Thai",
@@ -222,7 +224,7 @@ SAMPLE_WEBINARS = [
         "duration": "75 Minutes",
         "price": 30.0,
         "platform": "Dojo Live HD WebRTC",
-        "joinUrl": "https://meet.dojo-os.com/live-muaythai-clinch-801",
+        "joinUrl": "/webinar/live/live-muaythai-clinch-801",
         "spotsLeft": 8,
         "description": "Generating knockout kicking power from the hip, off-balancing sweeps from inside the collar-and-elbow tie.",
         "tagColor": "#ef4444",
@@ -230,6 +232,7 @@ SAMPLE_WEBINARS = [
     },
     {
         "id": 103,
+        "roomId": "live-mindset-webinar-502",
         "title": "🧠 Fighter Mindset & Belt Grading Assessment",
         "instructor": "Grandmaster Jin-Woo Park",
         "discipline": "Taekwondo & Karate",
@@ -237,7 +240,7 @@ SAMPLE_WEBINARS = [
         "duration": "60 Minutes",
         "price": 15.0,
         "platform": "Dojo Live HD WebRTC",
-        "joinUrl": "https://meet.dojo-os.com/live-mindset-webinar-502",
+        "joinUrl": "/webinar/live/live-mindset-webinar-502",
         "spotsLeft": 22,
         "description": "Mental preparation, kata mastery, and scoring criteria for national tournaments and black belt promotion panels.",
         "tagColor": "#f59e0b",
